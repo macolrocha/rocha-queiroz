@@ -1,14 +1,23 @@
-# Rocha & Queiroz Sociedade Médica
+# RQ Med • Rocha & Queiroz Sociedade Médica
 
-Código-fonte do site institucional. Publicação pendente de revisão cadastral.
+A versão institucional é [docs/index.html](docs/index.html). A página contém a ilustração, as fontes com licenças e a marca Sonomavi. Não exige instalação ou processamento. Para testar, abra o arquivo no navegador. Revise a navegação, o contato e a seção de privacidade em telas estreitas e largas.
 
-O modelo em `src/modelo.html.in` inclui a ilustração e as fontes Manrope e Newsreader, com suas licenças. Funciona sem bibliotecas externas, formulários ou análise de tráfego no navegador.
+## Publicação
 
-## Preparação
+1. Em [Settings → Pages](https://github.com/macolrocha/rocha-queiroz/settings/pages), selecione **Deploy from a branch**, **main** e **/docs**. Salve.
+2. Confirme **rqmed.com.br** em **Custom domain** antes de apontar o DNS. O arquivo [docs/CNAME](docs/CNAME) contém o domínio pretendido.
+3. No Registro.br use quatro entradas A na raiz (nome vazio), uma por endereço. Para www use uma entrada CNAME.
 
-1. Confira o registro da empresa no CRM-MT e a identificação do diretor técnico. Confira também se há exigência de especialidade e RQE e, se houver, inclua esses dados no modelo antes de publicar.
-2. Crie localmente `dados.json` na raiz com os campos de texto `crm_pj`, `diretor`, `crm_medico` e `email`. Use somente os algarismos dos registros de Mato Grosso. Inclua apenas dados autorizados para divulgação.
-3. Execute `python3 gerar.py` e confira a página em `docs/index.html`. O script verifica o preenchimento e o formato. A conferência documental é manual.
-4. Após a revisão, envie a pasta `docs` ao ramo `main` e configure o GitHub Pages para servir apenas essa pasta. Verifique o HTTPS, os links internos e o e-mail publicado.
+| Tipo | Nome | Destino |
+|---|---|---|
+| A | raiz | 185.199.108.153 |
+| A | raiz | 185.199.109.153 |
+| A | raiz | 185.199.110.153 |
+| A | raiz | 185.199.111.153 |
+| CNAME | www | macolrocha.github.io. |
 
-O repositório é público. Não inclua documentos, credenciais ou dados de pacientes.
+Preserve os MX, TXT e o CNAME de DKIM do iCloud. Confira as [instruções do GitHub](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Depois da emissão do certificado, ative **Enforce HTTPS** e teste os dois endereços em uma janela privada.
+
+## Manutenção
+
+O arquivo publicado é independente do modelo inicial. O gerador legado e seu modelo ficam disponíveis para consulta. Não substitua a página atual pela saída antiga. Mantenha documentos, credenciais e informações de pacientes fora do repositório público. Antes de divulgar serviços médicos, revise os requisitos cadastrais e de publicidade com o CRM. A página institucional apresenta a pesquisa sem oferta de atendimento.
