@@ -1,0 +1,49 @@
+name: Conferir publicação da RQ Med
+on:
+  push:
+    branches: [verificar-rqmed-v2]
+permissions:
+  pages: read
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Conferir Pages
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/macolrocha/rocha-queiroz/pages --jq '{status,cname,https_enforced,https_certificate,html_url,source}'
+      - name: Testar DNS, certificado, redirecionamento e conteúdo
+        run: |
+          for host in rqmed.com.br www.rqmed.com.br; do
+            echo "$host"
+            for t in A AAAA CNAME CAA; do dig +short "$host" "$t" || true; done
+          done
+          python3 - <<'PY'
+          import urllib.request as u, hashlib,ssl,socket
+          failed=False
+          for host in ['rqmed.com.br','www.rqmed.com.br']:
+              try:
+                  with socket.create_connection((host,443),timeout=8) as s, ssl.create_default_context().wrap_socket(s,server_hostname=host) as c:
+                      print(host,c.getpeercert()['notAfter'],c.getpeercert()['subjectAltName'])
+              except Exception as e:
+                  print(host,str(e))
+                  failed=True
+              for proto,path in [('https','/'),('https','/en.html'),('http','/')]:
+                  url=proto+'://'+host+path
+                  try:
+                      with u.urlopen(url, timeout=10) as r:
+                          data=r.read(2000000)
+                          sha=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+                          expected='83624620d8c8983f8823ab635377e86f39e01124' if path=='/' else 'b100493e58f3f8a26ebd7e33bb245a4b92e1604a'
+                          ok=sha==expected and r.status==200 and r.url.startswith('https://')
+                          print(url,r.status,r.url,sha,'V2',sha==expected,'HTTPS',r.url.startswith('https://'))
+                          if proto=='https' and not ok: failed=True
+                  except Exception as e:
+                      print(url,str(e))
+                      if proto=='https': failed=True
+          raise SystemExit(int(failed))
+          PY
